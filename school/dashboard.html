@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - EduManage</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        * { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #f0f2f5; }
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 280px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-header { padding: 25px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: center; }
+        .sidebar-header h3 { margin: 10px 0 5px; font-size: 1.5rem; }
+        .sidebar-header p { font-size: 0.8rem; opacity: 0.8; }
+        .sidebar-menu { padding: 20px 0; }
+        
+        .sidebar-menu .menu-item {
+            padding: 12px 25px;
+            margin: 5px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .sidebar-menu .menu-item:hover { background: rgba(255,255,255,0.1); }
+        .sidebar-menu .menu-item.active { background: rgba(255,255,255,0.2); border-left: 4px solid #ffc107; }
+        .sidebar-menu .menu-item i { font-size: 1.2rem; width: 25px; }
+        
+        .main-content { margin-left: 280px; padding: 20px; }
+        
+        .top-navbar {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .page-title { font-size: 1.5rem; font-weight: 600; margin: 0; }
+        .content-section { display: none; animation: fadeIn 0.3s ease; }
+        .content-section.active-section { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .stat-card { border-radius: 15px; transition: transform 0.2s; cursor: pointer; }
+        .stat-card:hover { transform: translateY(-5px); }
+        
+        .section-card {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        
+        .section-header { padding: 15px 20px; color: white; font-weight: bold; }
+        .section-body { padding: 20px; background: white; }
+        
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; }
+            .sidebar-header h3, .sidebar-header p, .menu-item span { display: none; }
+            .main-content { margin-left: 70px; }
+            .sidebar-menu .menu-item { justify-content: center; padding: 12px; }
+            .sidebar-menu .menu-item i { font-size: 1.3rem; margin: 0; }
+        }
+        
+        footer { background: white; color: #666; margin-top: 3rem; padding: 1.5rem 0; text-align: center; border-radius: 10px; }
+        .alert-fixed { position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 280px; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-header">
+        <i class="bi bi-mortarboard-fill fs-1"></i>
+        <h3>EduManage</h3>
+        <p>School Management</p>
+    </div>
+    <div class="sidebar-menu">
+        <div class="menu-item active" data-section="dashboard"><i class="bi bi-speedometer2"></i><span>Dashboard</span></div>
+        <div class="menu-item" data-section="exam"><i class="bi bi-calendar-event"></i><span>Exam Timetable</span></div>
+        <div class="menu-item" data-section="holidays"><i class="bi bi-brightness-alt-high"></i><span>Holidays</span></div>
+        <div class="menu-item" data-section="alumni"><i class="bi bi-people"></i><span>Alumni</span></div>
+        <div class="menu-item" data-section="hostel"><i class="bi bi-building"></i><span>Hostel + Lunch</span></div>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="top-navbar">
+        <h4 class="page-title" id="pageTitle">Dashboard</h4>
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge bg-danger" id="roleBadge">ADMIN</span>
+            <span id="userName">Admin User</span>
+            <button class="btn btn-outline-danger btn-sm" id="logoutBtn"><i class="bi bi-box-arrow-right"></i> Logout</button>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="content-section active-section">
+        <div class="row g-4 mb-4">
+            <div class="col-md-3"><div class="card stat-card text-center p-3 shadow-sm bg-primary text-white"><i class="bi bi-calendar-event fs-1"></i><h3 class="mt-2" id="examCount">0</h3><p>Total Exams</p></div></div>
+            <div class="col-md-3"><div class="card stat-card text-center p-3 shadow-sm bg-success text-white"><i class="bi bi-brightness-alt-high fs-1"></i><h3 class="mt-2" id="holidayCount">0</h3><p>Holidays</p></div></div>
+            <div class="col-md-3"><div class="card stat-card text-center p-3 shadow-sm bg-info text-white"><i class="bi bi-people fs-1"></i><h3 class="mt-2" id="alumniCount">0</h3><p>Alumni Members</p></div></div>
+            <div class="col-md-3"><div class="card stat-card text-center p-3 shadow-sm bg-warning text-white"><i class="bi bi-building fs-1"></i><h3 class="mt-2" id="bookingCount">0</h3><p>Hostel Bookings</p></div></div>
+        </div>
+        <div class="card shadow-sm"><div class="card-body text-center py-5"><i class="bi bi-graph-up fs-1 text-primary"></i><h4 class="mt-3">Welcome to EduManage</h4><p class="text-muted">Select an option from the sidebar to manage different features</p></div></div>
+    </div>
+
+    <!-- Exam Section -->
+    <div id="exam-section" class="content-section">
+        <div class="section-card"><div class="section-header bg-primary">📅 Exam Timetable <button class="btn btn-sm btn-light float-end" id="addExamBtn"><i class="bi bi-plus"></i> Add Exam</button></div>
+        <div class="section-body"><div class="table-responsive"><table class="table table-bordered"><thead class="table-dark"><tr><th>Subject</th><th>Date</th><th>Time</th><th>Room</th><th>Action</th></tr></thead><tbody id="examList"></tbody></table></div></div></div>
+    </div>
+
+    <!-- Holidays Section -->
+    <div id="holidays-section" class="content-section">
+        <div class="section-card"><div class="section-header bg-success">🎉 School Holidays <button class="btn btn-sm btn-light float-end" id="addHolidayBtn"><i class="bi bi-plus"></i> Add Holiday</button></div>
+        <div class="section-body"><div class="table-responsive"><table class="table table-bordered"><thead class="table-dark"><tr><th>Occasion</th><th>Date</th><th>Description</th><th>Action</th></tr></thead><tbody id="holidayList"></tbody></table></div></div></div>
+    </div>
+
+    <!-- Alumni Section -->
+    <div id="alumni-section" class="content-section">
+        <div class="section-card"><div class="section-header bg-info">👥 Alumni Directory <button class="btn btn-sm btn-light float-end" data-bs-toggle="modal" data-bs-target="#alumniModal"><i class="bi bi-person-plus"></i> Register Alumni</button></div>
+        <div class="section-body"><div class="row" id="alumniCards"></div></div></div>
+    </div>
+
+    <!-- Hostel Section -->
+    <div id="hostel-section" class="content-section">
+        <div class="row g-4">
+            <div class="col-md-6"><div class="section-card h-100"><div class="section-header bg-warning text-dark">🏠 Hostel Application & Room Booking</div>
+            <div class="section-body"><form id="hostelForm"><div class="mb-3"><input type="text" class="form-control" id="studentName" placeholder="Full Name" required></div>
+            <div class="mb-3"><input type="email" class="form-control" id="studentEmail" placeholder="Email" required></div>
+            <div class="mb-3"><input type="text" class="form-control" id="studentPhone" placeholder="Phone Number" required></div>
+            <div class="mb-3"><select class="form-select" id="roomType"><option>Single Room (₹12,000/sem)</option><option>Double Sharing (₹8,000/sem)</option><option>Dormitory (₹5,000/sem)</option></select></div>
+            <div class="mb-3"><input type="date" class="form-control" id="bookingDate" required></div>
+            <button type="submit" class="btn btn-primary w-100">Apply for Hostel</button></form><hr><h6>📋 Recent Bookings</h6><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Name</th><th>Room</th><th>Date</th><th>Action</th></tr></thead><tbody id="bookingList"></tbody></tr></div></div></div></div>
+            
+            <div class="col-md-6"><div class="section-card h-100"><div class="section-header bg-success">🍽️ Weekly Lunch Menu</div>
+            <div class="section-body"><table class="table table-bordered"><thead class="table-dark"><tr><th>Day</th><th>Lunch Menu</th></tr></thead>
+            <tbody>
+                <tr><td>Monday</td><td>Veg Pulao, Curd, Salad</td></tr>
+                <tr><td>Tuesday</td><td>Chole Bhature, Onion Salad</td></tr>
+                <tr><td>Wednesday</td><td>Egg Curry / Paneer, Rice, Roti</td></tr>
+                <tr><td>Thursday</td><td>Dal Makhani, Jeera Rice, Mix Veg</td></tr>
+                <tr><td>Friday</td><td>Veg Biryani, Raita</td></tr>
+                <tr><td>Saturday</td><td>Chicken/Fish Curry (Option Veg), Naan</td></tr>
+                <tr><td>Sunday</td><td>Special Thali (Sweets)</td></tr>
+            </tbody>
+            </table><small class="text-muted">*Menu subject to seasonal change</small></div></div></div>
+        </div>
+    </div>
+    <footer><small>© 2025 EduManage — Complete School Management System</small></footer>
+</div>
+
+<!-- Alumni Modal -->
+<div class="modal fade" id="alumniModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content"><div class="modal-header bg-primary text-white"><h5 class="modal-title">Register Alumni</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><form id="registerAlumniForm"><input type="text" id="alumName" class="form-control mb-2" placeholder="Full Name" required>
+    <input type="text" id="alumYear" class="form-control mb-2" placeholder="Passing Year" required>
+    <input type="text" id="alumRole" class="form-control mb-2" placeholder="Current Profession">
+    <button type="submit" class="btn btn-primary">Register</button></form></div></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API_BASE = 'http://localhost/school/backend/api.php';
+let currentUserRole = '';
+
+async function apiCall(action, method = 'GET', data = null) {
+    let url = `${API_BASE}?action=${action}`;
+    let options = { method: method, headers: { 'Content-Type': 'application/json' } };
+    if (data && method === 'POST') options.body = JSON.stringify(data);
+    if (method === 'DELETE' && data && data.id) url += `&id=${data.id}`;
+    try {
+        const response = await fetch(url, options);
+        return await response.json();
+    } catch(error) {
+        showToast('Error connecting to server!', 'danger');
+        return null;
+    }
+}
+
+async function loadAllData() {
+    try {
+        const [exams, holidays, alumni, bookings, stats] = await Promise.all([
+            apiCall('get_exams'), apiCall('get_holidays'), apiCall('get_alumni'),
+            apiCall('get_bookings'), apiCall('dashboard_stats')
+        ]);
+        
+        window.examsData = exams || [];
+        window.holidaysData = holidays || [];
+        window.alumniData = alumni || [];
+        window.bookingsData = bookings || [];
+        
+        renderExamTable();
+        renderHolidayTable();
+        renderAlumniCards();
+        renderBookingList();
+        
+        if(stats) {
+            document.getElementById('examCount').innerText = stats.exams || 0;
+            document.getElementById('holidayCount').innerText = stats.holidays || 0;
+            document.getElementById('alumniCount').innerText = stats.alumni || 0;
+            document.getElementById('bookingCount').innerText = stats.bookings || 0;
+        }
+    } catch(error) {
+        console.error('Error loading data:', error);
+    }
+}
+
+function renderExamTable() {
+    const tbody = document.getElementById('examList');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (window.examsData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center">No exams found</td></tr>';
+        return;
+    }
+    window.examsData.forEach((exam) => {
+        const deleteBtn = currentUserRole !== 'student' 
+            ? `<button class="btn btn-sm btn-danger delete-exam" data-id="${exam.id}"><i class="bi bi-trash"></i></button>`
+            : '<span class="text-muted">Read only</span>';
+        tbody.innerHTML += `<tr>
+            <td>${escapeHtml(exam.subject)}</td>
+            <td>${exam.exam_date}</td>
+            <td>${exam.exam_time}</td>
+            <td>${exam.room}</td>
+            <td>${deleteBtn}</td>
+        </tr>`;
+    });
+    if (currentUserRole !== 'student') {
+        document.querySelectorAll('.delete-exam').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                let id = btn.getAttribute('data-id');
+                await apiCall('delete_exam', 'DELETE', { id: id });
+                showToast('Exam deleted');
+                loadAllData();
+            });
+        });
+    }
+}
+
+function renderHolidayTable() {
+    const tbody = document.getElementById('holidayList');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (window.holidaysData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center">No holidays found</td></tr>';
+        return;
+    }
+    window.holidaysData.forEach((h) => {
+        const deleteBtn = currentUserRole !== 'student'
+            ? `<button class="btn btn-sm btn-outline-danger delete-holiday" data-id="${h.id}">Remove</button>`
+            : '<span class="text-muted">Read only</span>';
+        tbody.innerHTML += `<tr>
+            <td>${escapeHtml(h.occasion)}</td>
+            <td>${h.holiday_date}</td>
+            <td>${escapeHtml(h.description)}</td>
+            <td>${deleteBtn}</td>
+        </tr>`;
+    });
+    if (currentUserRole !== 'student') {
+        document.querySelectorAll('.delete-holiday').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                let id = btn.getAttribute('data-id');
+                await apiCall('delete_holiday', 'DELETE', { id: id });
+                showToast('Holiday removed');
+                loadAllData();
+            });
+        });
+    }
+}
+
+function renderAlumniCards() {
+    const container = document.getElementById('alumniCards');
+    if (!container) return;
+    container.innerHTML = '';
+    if (window.alumniData.length === 0) {
+        container.innerHTML = '<div class="col-12 text-center">No alumni registered</div>';
+        return;
+    }
+    window.alumniData.forEach((a) => {
+        const deleteBtn = currentUserRole !== 'student'
+            ? `<button class="btn btn-sm btn-danger delete-alumni mt-2" data-id="${a.id}">Remove</button>`
+            : '';
+        container.innerHTML += `<div class="col-md-4 mb-3"><div class="card"><div class="card-body"><h6>${escapeHtml(a.name)}</h6><small class="text-muted">Batch: ${a.passing_year}</small><br><small>${escapeHtml(a.profession) || 'No profession'}</small><br>${deleteBtn}</div></div></div>`;
+    });
+    if (currentUserRole !== 'student') {
+        document.querySelectorAll('.delete-alumni').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                let id = btn.getAttribute('data-id');
+                await apiCall('delete_alumni', 'DELETE', { id: id });
+                showToast('Alumni deleted');
+                loadAllData();
+            });
+        });
+    }
+}
+
+function renderBookingList() {
+    const list = document.getElementById('bookingList');
+    if (!list) return;
+    list.innerHTML = '';
+    if (!window.bookingsData || window.bookingsData.length === 0) {
+        list.innerHTML = '<tr><td colspan="4" class="text-center">No bookings</td></tr>';
+        return;
+    }
+    window.bookingsData.slice(0, 5).forEach((b) => {
+        const cancelBtn = currentUserRole === 'admin'
+            ? `<button class="btn btn-sm btn-danger cancel-booking" data-id="${b.id}">Cancel</button>`
+            : '-';
+        list.innerHTML += `<tr>
+            <td>${escapeHtml(b.student_name)}</td>
+            <td>${b.room_type}</td>
+            <td>${b.move_in_date}</td>
+            <td>${cancelBtn}</td>
+        </tr>`;
+    });
+    if (currentUserRole === 'admin') {
+        document.querySelectorAll('.cancel-booking').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                let id = btn.getAttribute('data-id');
+                await apiCall('delete_booking', 'DELETE', { id: id });
+                showToast('Booking cancelled');
+                loadAllData();
+            });
+        });
+    }
+}
+
+document.getElementById('addExamBtn')?.addEventListener('click', async () => {
+    if (currentUserRole === 'student') { showToast('Students cannot add exams', 'danger'); return; }
+    let subject = prompt("Enter Subject name");
+    if(!subject) return;
+    let date = prompt("Exam date (YYYY-MM-DD)");
+    let time = prompt("Time", "10:00 AM");
+    let room = prompt("Room");
+    if(subject && date) {
+        await apiCall('add_exam', 'POST', { subject, date, time, room });
+        showToast(`Exam ${subject} added`);
+        loadAllData();
+    }
+});
+
+document.getElementById('addHolidayBtn')?.addEventListener('click', async () => {
+    if (currentUserRole === 'student') { showToast('Students cannot add holidays', 'danger'); return; }
+    let occasion = prompt("Holiday occasion");
+    if(!occasion) return;
+    let date = prompt("Date (YYYY-MM-DD)");
+    let desc = prompt("Description");
+    if(occasion && date) {
+        await apiCall('add_holiday', 'POST', { occasion, date, desc: desc || "School closed" });
+        showToast(`Holiday ${occasion} added`);
+        loadAllData();
+    }
+});
+
+document.getElementById('registerAlumniForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (currentUserRole === 'student') { showToast('Students cannot register alumni', 'danger'); return; }
+    let name = document.getElementById('alumName').value.trim();
+    let year = document.getElementById('alumYear').value.trim();
+    let role = document.getElementById('alumRole').value.trim();
+    if(name && year) {
+        await apiCall('add_alumni', 'POST', { name, year, role: role || "Alumni Member" });
+        bootstrap.Modal.getInstance(document.getElementById('alumniModal')).hide();
+        document.getElementById('registerAlumniForm').reset();
+        showToast(`Welcome ${name} to Alumni network`);
+        loadAllData();
+    }
+});
+
+document.getElementById('hostelForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let name = document.getElementById('studentName').value.trim();
+    let email = document.getElementById('studentEmail').value.trim();
+    let phone = document.getElementById('studentPhone').value.trim();
+    let room = document.getElementById('roomType').value;
+    let date = document.getElementById('bookingDate').value;
+    if(!name || !email || !phone || !room || !date) {
+        showToast("Please fill all fields", "danger");
+        return;
+    }
+    await apiCall('add_booking', 'POST', { name, email, room, date });
+    document.getElementById('hostelForm').reset();
+    showToast(`Room booking confirmed for ${name}`);
+    loadAllData();
+});
+
+document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+    await fetch('http://localhost/school/backend/logout.php', { method: 'POST' });
+    window.location.href = 'index.html';
+});
+
+async function checkLogin() {
+    try {
+        const response = await fetch('http://localhost/school/backend/check_session.php');
+        const data = await response.json();
+        if (!data.logged_in) {
+            window.location.href = 'index.html';
+        } else {
+            currentUserRole = data.role;
+            document.getElementById('roleBadge').innerText = data.role.toUpperCase();
+            document.getElementById('userName').innerHTML = `<i class="bi bi-person-circle"></i> ${data.full_name || data.username}`;
+            loadAllData();
+        }
+    } catch (error) {
+        window.location.href = 'index.html';
+    }
+}
+
+function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m === '&') return '&amp;'; if(m === '<') return '&lt;'; if(m === '>') return '&gt;'; return m;}); }
+
+function showToast(msg, type='success') {
+    let toastDiv = document.createElement('div');
+    toastDiv.className = `alert alert-${type} alert-fixed alert-dismissible fade show`;
+    toastDiv.innerHTML = `${msg} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+    document.body.appendChild(toastDiv);
+    setTimeout(() => toastDiv.remove(), 3000);
+}
+
+checkLogin();
+
+// Sidebar menu
+document.querySelectorAll('.menu-item').forEach(item => {
+    item.addEventListener('click', function() {
+        document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+        this.classList.add('active');
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active-section'));
+        document.getElementById(`${this.dataset.section}-section`).classList.add('active-section');
+        const titles = { dashboard: 'Dashboard', exam: 'Exam Timetable', holidays: 'Holidays', alumni: 'Alumni Directory', hostel: 'Hostel & Lunch Menu' };
+        document.getElementById('pageTitle').innerText = titles[this.dataset.section];
+    });
+});
+</script>
+</body>
+</html>
